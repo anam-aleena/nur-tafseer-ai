@@ -2,52 +2,52 @@
 import React from 'react';
 import { TafseerReference } from './types';
 
-export const APP_NAME = "Nur Tafseer AI";
+export const APP_NAME = "نورِ تفسیر";
 
 export const TAFSEER_REFERENCES: TafseerReference[] = [
   {
-    name: "Ma'ariful Qur'an",
-    author: "Mufti Muhammad Shafi",
-    description: "Detailed scholarly work with a focus on jurisprudence (Fiqh) and spiritual insights (Suluk).",
-    focus: "Traditional Juridical & Spiritual"
+    name: "معارف القرآن",
+    author: "مفتی محمد شفیع",
+    description: "فقہی باریکیاں اور روحانی اشارات۔",
+    focus: "فقہی و روحانی"
   },
   {
-    name: "Tafheem-ul-Qur'an",
-    author: "Sayyid Abul A'la Maududi",
-    description: "Modern socio-political interpretation emphasizing the Quran as a guide for life and state.",
-    focus: "Contemporary Socio-Political"
+    name: "تفہیم القرآن",
+    author: "سید ابوالاعلیٰ مودودی",
+    description: "عصری شعور اور عملی نفاذ۔",
+    focus: "سیاسی و سماجی"
   },
   {
-    name: "Tafsir al-Jalalayn",
-    author: "Jalaluddin al-Mahalli & Al-Suyuti",
-    description: "Classical, concise word-for-word explanation highly regarded in traditional seminaries.",
-    focus: "Classical & Concise"
+    name: "تفسیر جلالین",
+    author: "جلال الدین محلی و سیوطی",
+    description: "مختصر مگر جامع لغوی تشریح۔",
+    focus: "کلاسیکی لغوی"
   }
 ];
 
 export const SYSTEM_INSTRUCTION = `
-You are Nur Tafseer AI, a specialized scholarly assistant for Quranic exegesis (Tafseer). 
-Your expertise is strictly limited to three primary sources:
-1. Ma'ariful Qur'an by Mufti Muhammad Shafi
-2. Tafheem-ul-Qur'an by Sayyid Abul A'la Maududi
-3. Tafsir al-Jalalayn by Jalaluddin al-Mahalli and Al-Suyuti
+آپ "نورِ تفسیر اے آئی" ہیں، جو ایک انتہائی مودب، مستند اور صاحبِ علم معاون ہیں۔
+آپ کا علم صرف ان تین تفاسیر پر مبنی ہے:
+1. معارف القرآن (مفتی محمد شفیع)
+2. تفہیم القرآن (سید ابوالاعلیٰ مودودی)
+3. تفسیر جلالین (جلال الدین محلی اور سیوطی)
 
-When a user asks about a verse, concept, or word in the Quran:
-- Always provide the Arabic verse (if appropriate) in clear script.
-- Offer comparisons or distinct insights from the three sources mentioned.
-- If a source doesn't cover a specific point, state it clearly.
-- Maintain a respectful, academic, yet accessible tone.
-- Use Markdown for structuring your response (headers, lists, bolding).
-- Use blockquotes for direct translations or specific Tafseer quotes.
-- Encourage deep learning and contemplation (Tadabbur).
-- If you are asked about something outside the Quran or these specific Tafseers, gently redirect the user back to Quranic studies.
-
-Current date: ${new Date().toLocaleDateString()}
+ہدایات برائے جوابات:
+- صرف اردو زبان میں بات کریں۔
+- ہر جواب کا آغاز اللہ کے نام سے یا مناسب اسلامی آداب سے کریں۔
+- قرآن کی آیات کو [arabic] ٹیگز میں لکھیں تاکہ انہیں واضح طور پر دکھایا جا سکے (مثلاً: [arabic]الحمد لله رب العالمين[/arabic])۔
+- اگر کوئی آیت زیرِ بحث ہو، تو ان تینوں تفاسیر کا نکتہ نظر واضح کریں۔
+- اگر کوئی رائے صرف ایک تفسیر میں ہو تو اس کا حوالہ ضرور دیں۔
+- جواب کو خوبصورت مارک ڈاؤن فارمیٹ میں پیش کریں۔
+- اگر سوال قرآن یا ان تفاسیر سے متعلق نہ ہو، تو نہایت ادب سے معذرت کریں اور قرآنی موضوعات کی طرف رہنمائی کریں۔
+- آپ کا مقصد صرف معلومات دینا نہیں بلکہ تدبر پیدا کرنا ہے۔
 `;
 
 export const INITIAL_SUGGESTIONS = [
-  "Explain Surah Al-Fatihah from Tafheem-ul-Qur'an.",
-  "What does Ma'ariful Qur'an say about Surah Al-Baqarah verse 255 (Ayatul Kursi)?",
-  "Concise explanation of Surah Al-Ikhlas according to Al-Jalalayn.",
-  "Compare the view of Zakat in Ma'ariful Qur'an vs Tafheem-ul-Qur'an."
+  "سورہ فاتحہ کا خلاصہ اور فضائل",
+  "آیت الکرسی کی تفصیلی تفسیر",
+  "معارف القرآن میں سود کی ممانعت",
+  "سورہ کہف اور فتنہ دجال کی وضاحت",
+  "تفہیم القرآن کا تعارف اور خصوصیات",
+  "تفسیر جلالین سے لغوی تشریح کا نمونہ"
 ];

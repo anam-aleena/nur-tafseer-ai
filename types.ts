@@ -5,11 +5,19 @@ export enum Role {
   SYSTEM = 'system'
 }
 
+// User interface for authentication data
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
 export interface Message {
   id: string;
   role: Role;
   content: string;
   timestamp: Date;
+  suggestions?: string[];
 }
 
 export interface ChatSession {

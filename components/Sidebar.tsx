@@ -1,69 +1,130 @@
 
 import React from 'react';
 import { TAFSEER_REFERENCES, APP_NAME } from '../constants';
-import { ChatSession } from '../types';
+import { ChatSession, User } from '../types';
+import Logo from './Logo';
 
 interface SidebarProps {
   sessions: ChatSession[];
   currentSessionId: string;
   onSelectSession: (id: string) => void;
   onNewChat: () => void;
+  onClose: () => void;
+  onLogout: () => void;
+  user: User | null;
+  theme: 'light' | 'dark';
+  isOpen: boolean;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ sessions, currentSessionId, onSelectSession, onNewChat }) => {
+const Sidebar: React.FC<SidebarProps> = ({ sessions, currentSessionId, onSelectSession, onNewChat, onClose, onLogout, user, theme, isOpen }) => {
   return (
-    <div className="hidden md:flex flex-col w-72 h-screen bg-slate-900 text-slate-300 border-r border-slate-800">
-      <div className="p-6 flex items-center space-x-3">
-        <div className="bg-emerald-500 p-2 rounded-lg">
-          <i className="fas fa-quran text-white text-xl"></i>
-        </div>
-        <h1 className="text-xl font-bold text-white tracking-tight">{APP_NAME}</h1>
-      </div>
+    <>
+      {/* Mobile Overlay */}
+      <div 
+        className={`fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[60] transition-opacity duration-300 md:hidden ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        onClick={onClose}
+      />
 
-      <div className="px-4 mb-4">
+      <aside className={`fixed md:relative inset-y-0 right-0 z-[70] flex flex-col w-64 md:w-72 h-screen border-l transition-transform duration-500 ease-in-out ${
+        isOpen ? 'translate-x-0' : 'translate-x-full md:translate-x-0'
+      } ${
+        theme === 'dark' ? 'bg-slate-950 border-slate-800' : 'bg-slate-900 border-transparent shadow-2xl'
+      }`}>
+        {/* Close button for mobile */}
         <button 
-          onClick={onNewChat}
-          className="w-full flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg transition-colors duration-200 font-medium shadow-lg shadow-emerald-900/20"
+          onClick={onClose}
+          className="md:hidden absolute top-4 left-4 w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 text-white border border-slate-700 shadow-xl"
         >
-          <i className="fas fa-plus text-xs"></i>
-          <span>New Discussion</span>
+          <i className="fas fa-times text-sm"></i>
         </button>
-      </div>
 
-      <div className="flex-1 overflow-y-auto px-2 space-y-1">
-        <p className="px-4 text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2">Recent Reflections</p>
-        {sessions.length === 0 ? (
-          <div className="px-4 py-3 text-sm text-slate-500 italic">No history yet</div>
-        ) : (
-          sessions.map((session) => (
-            <button
-              key={session.id}
-              onClick={() => onSelectSession(session.id)}
-              className={`w-full text-left px-4 py-3 rounded-lg flex items-center space-x-3 transition-all duration-200 group ${
-                currentSessionId === session.id 
-                  ? 'bg-slate-800 text-white' 
-                  : 'hover:bg-slate-800/50 text-slate-400'
-              }`}
-            >
-              <i className={`fas fa-comment-dots text-xs ${currentSessionId === session.id ? 'text-emerald-400' : 'text-slate-600'}`}></i>
-              <span className="truncate text-sm font-medium">{session.title}</span>
-            </button>
-          ))
-        )}
-      </div>
-
-      <div className="p-4 bg-slate-950/50 border-t border-slate-800">
-        <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-3">Core References</p>
-        <div className="space-y-3">
-          {TAFSEER_REFERENCES.map((ref) => (
-            <div key={ref.name} className="flex flex-col">
-              <span className="text-xs font-semibold text-emerald-400">{ref.name}</span>
-              <span className="text-[10px] text-slate-500">{ref.focus}</span>
+        {/* User Profile Section */}
+        {user && (
+          <div className="p-5 border-b border-slate-800/50">
+            <div className="flex items-center space-x-3 space-x-reverse">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 font-bold uppercase">
+                {user.name.charAt(0)}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-bold text-white truncate urdu-font leading-tight">{user.name}</p>
+                <p className="text-[10px] text-slate-500 truncate">{user.email}</p>
+              </div>
+              <button 
+                onClick={onLogout}
+                className="w-8 h-8 rounded-lg hover:bg-red-500/10 text-slate-600 hover:text-red-500 transition-colors"
+                title="لاگ آؤٹ"
+              >
+                <i className="fas fa-sign-out-alt text-xs"></i>
+              </button>
             </div>
-          ))}
+          </div>
+        )}
+
+        {/* Branding */}
+        <div className="p-6 pb-4 flex items-center space-x-3 space-x-reverse">
+          <Logo size="md" className="scale-75" />
+          <div>
+            <h1 className="text-xl font-bold text-white tracking-tight urdu-font leading-none">{APP_NAME}</h1>
+            <span className="text-[9px] text-emerald-400 font-black uppercase tracking-[0.2em] block mt-1.5">Divine Exegesis AI</span>
+          </div>
         </div>
-      </div>
-    </div>
+
+        {/* New Chat Button */}
+        <div className="px-5 py-3">
+          <button 
+            onClick={() => { onNewChat(); onClose(); }}
+            className="w-full group relative flex items-center justify-center space-x-2 space-x-reverse bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white py-3 rounded-xl transition-all duration-300 font-bold shadow-lg overflow-hidden border border-white/10"
+          >
+            <i className="fas fa-plus text-[10px]"></i>
+            <span className="urdu-font text-[15px]">نیا مکالمہ</span>
+          </button>
+        </div>
+
+        {/* History */}
+        <div className="flex-1 overflow-y-auto px-3 space-y-1.5 pb-6 custom-scrollbar">
+          <p className="px-4 text-[9px] uppercase font-black tracking-[0.25em] text-slate-500 mb-2 mt-4">تاریخچہ</p>
+          {sessions.length === 0 ? (
+            <div className="px-4 py-6 text-center text-xs text-slate-600 urdu-font italic">کوئی گفتگو نہیں ملی</div>
+          ) : (
+            sessions.map((session) => (
+              <button
+                key={session.id}
+                onClick={() => { onSelectSession(session.id); onClose(); }}
+                className={`w-full text-right px-4 py-3 rounded-xl flex items-center space-x-3 space-x-reverse transition-all duration-200 relative group border ${
+                  currentSessionId === session.id 
+                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-200' 
+                    : 'text-slate-400 border-transparent hover:bg-slate-800/40 hover:text-slate-100'
+                }`}
+              >
+                <div className={`w-2 h-2 rounded-full ${currentSessionId === session.id ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-700'}`}></div>
+                <span className="truncate text-[13px] font-bold urdu-font leading-normal">{session.title}</span>
+              </button>
+            ))
+          )}
+        </div>
+
+        {/* Sources Footer */}
+        <div className={`p-6 border-t ${theme === 'dark' ? 'bg-slate-900/60 border-slate-800' : 'bg-slate-950 border-slate-800'}`}>
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-[9px] uppercase font-black tracking-[0.25em] text-slate-500">علمی مآخذ</span>
+            <i className="fas fa-scroll text-slate-700 text-xs"></i>
+          </div>
+          <div className="space-y-4">
+            {TAFSEER_REFERENCES.map((ref) => (
+              <div key={ref.name} className="flex flex-col group">
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-black text-slate-100 urdu-font leading-none">{ref.name}</span>
+                  <span className="text-[8px] font-black px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-400/30 urdu-font">
+                    {ref.focus}
+                  </span>
+                </div>
+                <span className="text-[12px] text-slate-200 font-medium urdu-font leading-relaxed mt-1">{ref.author}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </aside>
+    </>
   );
 };
 

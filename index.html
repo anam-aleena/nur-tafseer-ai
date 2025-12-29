@@ -1,33 +1,116 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nur Tafseer AI</title>
+    <title>نورِ تفسیر - قرآنی علوم کا ڈیجیٹل ساتھی</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="نورِ تفسیر اے آئی: معارف القرآن، تفہیم القرآن اور جلالین شریف کی روشنی میں قرآنی علوم کی تفہیم کا جدید ذریعہ۔">
+    <meta property="og:title" content="نورِ تفسیر اے آئی">
+    <meta property="og:description" content="قرآنی تفاسیر کا جامع اور مستند ڈیجیٹل خزانہ">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#020617">
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    
     <style>
+        :root {
+            --islamic-pattern: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0l2.5 15L55 12.5l-2.5 15L67.5 25l-2.5 15L80 37.5 77.5 50l12.5-2.5L85 62.5l-12.5 2.5L77.5 77.5l-15-2.5L60 87.5l-2.5-15L45 77.5l2.5-15L32.5 65l2.5-12.5L20 55l2.5-15L7.5 42.5l12.5-2.5L15 25l15 2.5L22.5 10l15 2.5L40 0z' fill='%2310b981' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        .dark {
+            --islamic-pattern: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0l2.5 15L55 12.5l-2.5 15L67.5 25l-2.5 15L80 37.5 77.5 50l12.5-2.5L85 62.5l-12.5 2.5L77.5 77.5l-15-2.5L60 87.5l-2.5-15L45 77.5l2.5-15L32.4 65L35 52.5L20 55L22.5 40L7.5 42.5L20 40L15 25L30 27.5L22.5 10L37.5 12.5L40 0z' fill='%2310b981' fill-opacity='0.06' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'Noto Nastaliq Urdu', sans-serif;
+            background-color: #020617;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
-        .quran-font {
-            font-family: 'Amiri', serif;
+        .urdu-font {
+            font-family: 'Noto Nastaliq Urdu', serif;
+            line-height: 2.1 !important;
         }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
+        .arabic-text {
+            font-family: 'Scheherazade New', 'Amiri', serif;
+            font-size: 1.4em;
+            line-height: 1.5;
+            direction: rtl;
         }
-        ::-webkit-scrollbar-track {
-            background: #f1f1f1;
+        .bg-pattern {
+            background-image: var(--islamic-pattern);
+            background-attachment: fixed;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+        .nur-loader {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        .nur-loader::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: #10b981;
+            filter: blur(20px);
+            opacity: 0.3;
+            border-radius: 50%;
+            animation: pulse 2s infinite ease-in-out;
+        }
+        .nur-star {
+            width: 100%;
+            height: 100%;
+            fill: #10b981;
+            animation: rotate 10s linear infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.5); opacity: 0.6; }
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .loading-text {
+            color: #10b981;
+            font-family: 'Noto Nastaliq Urdu', serif;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+        .progress-bar {
+            width: 160px;
+            height: 2px;
+            background: rgba(16, 185, 129, 0.1);
+            margin-top: 2rem;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #10b981;
+            width: 30%;
+            animation: progress 2s infinite ease-in-out;
+        }
+        @keyframes progress {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
         }
     </style>
 <script type="importmap">
@@ -36,13 +119,45 @@
     "react/": "https://esm.sh/react@^19.2.3/",
     "react": "https://esm.sh/react@^19.2.3",
     "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react-markdown": "https://esm.sh/react-markdown@^9.0.0",
+    "remark-gfm": "https://esm.sh/remark-gfm@^4.0.0",
     "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
     "uuid": "https://esm.sh/uuid@^13.0.0"
   }
 }
 </script>
 </head>
-<body class="bg-slate-50 text-slate-900">
-    <div id="root"></div>
+<body class="bg-slate-50 text-slate-900 transition-colors duration-500">
+    <noscript>
+        <div style="text-align: center; padding: 50px; font-family: 'Noto Nastaliq Urdu', serif;">
+            <h1>معذرت!</h1>
+            <p>اس ایپ کو چلانے کے لیے جاوا اسکرپٹ (JavaScript) کا فعال ہونا ضروری ہے۔</p>
+        </div>
+    </noscript>
+    <div id="root">
+        <div id="loading-screen">
+            <div class="nur-loader">
+                <svg viewBox="0 0 100 100" class="nur-star">
+                    <path d="M50 5L61.2 38.8H95L67.6 59.7L78.8 93.5L50 72.6L21.2 93.5L32.4 59.7L5 38.8H38.8L50 5Z" />
+                </svg>
+            </div>
+            <div class="loading-text urdu-font">نورِ تفسیر لوڈ ہو رہا ہے...</div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="index.tsx"></script>
+    <script>
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loading-screen');
+            if (loader) {
+                setTimeout(() => {
+                    loader.style.opacity = '0';
+                    setTimeout(() => loader.remove(), 500);
+                }, 500);
+            }
+        });
+    </script>
 </body>
 </html>
