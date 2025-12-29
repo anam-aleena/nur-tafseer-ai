@@ -4,33 +4,32 @@ import { SYSTEM_INSTRUCTION } from "../constants";
 export class GeminiService {
   /**
    * Helper to get a fresh AI instance with the current API key.
-   * Creating a new instance per request ensures we use the most up-to-date key
-   * and prevents potential module-level initialization errors.
    */
   private getAI() {
-    const apiKey = process.env.API_KEY;
-    if (!apiKey) {
-      console.warn("API_KEY is not defined in the environment.");
-    }
-    return new GoogleGenAI({ apiKey: apiKey as string });
+    const apiKey = process.env.API_KEY || "";
+    return new GoogleGenAI({ apiKey });
   }
 
   async *streamChat(history: { role: 'user' | 'model'; parts: { text: string }[] }[], message: string) {
     const ai = this.getAI();
-    const chat = ai.chats.create({
-      model: 'gemini-3-pro-preview',
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        temperature: 0.7,
-      },
-      history: history,
-    });
-
+    
     try {
-      const result = await chat.sendMessageStream({ message });
-      for await (const chunk of result) {
-        const response = chunk as GenerateContentResponse;
-        yield response.text;
+      const responseStream = await ai.models.generateContentStream({
+        model: 'gemini-3-pro-preview',
+        contents: [
+          ...history,
+          { role: 'user', parts: [{ text: message }] }
+        ],
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          temperature: 0.7,
+        },
+      });
+
+      for await (const chunk of responseStream) {
+        if (chunk.text) {
+          yield chunk.text;
+        }
       }
     } catch (error) {
       console.error("Error in streamChat:", error);

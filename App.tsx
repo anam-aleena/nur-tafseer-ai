@@ -9,8 +9,7 @@ import Auth from './components/Auth';
 import { INITIAL_SUGGESTIONS, APP_NAME } from './constants';
 
 /**
- * Robust Error Boundary to catch component-level crashes and prevent 
- * the "blank white screen" issue by providing a user-friendly recovery UI.
+ * Robust Error Boundary to catch component-level crashes.
  */
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {
   constructor(props: { children: ReactNode }) {
@@ -75,7 +74,6 @@ const AppContent: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const currentSession = sessions.find(s => s.id === currentSessionId);
 
-  // Initial user loading with safety
   useEffect(() => {
     try {
       const savedUser = localStorage.getItem('nur_user');
@@ -140,9 +138,9 @@ const AppContent: React.FC = () => {
     setSessions(prev => prev.map(session => {
       if (session.id === sessionId) {
         let title = session.title;
-        if ((session.title === 'نیا مکالمہ') && newMessages.length > 0) {
+        if ((session.title === 'نیا مکالمہ' || session.title.includes('...')) && newMessages.length > 0) {
           const firstUserMsg = newMessages.find(m => m.role === Role.USER);
-          if (firstUserMsg) title = firstUserMsg.content.slice(0, 25) + '...';
+          if (firstUserMsg) title = firstUserMsg.content.slice(0, 35) + '...';
         }
         return { ...session, title, messages: newMessages, updatedAt: new Date() };
       }
@@ -152,6 +150,19 @@ const AppContent: React.FC = () => {
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || !currentSessionId || isTyping) return;
+    
+    // Check for API key presence
+    if (!process.env.API_KEY) {
+      const errorMsg: Message = { 
+        id: uuidv4(), 
+        role: Role.ASSISTANT, 
+        content: "معذرت، اے پی آئی کی (API Key) موجود نہیں ہے۔ براہ کرم ماحول میں کنفیگر کریں۔", 
+        timestamp: new Date() 
+      };
+      updateSessionMessages(currentSessionId, [...(currentSession?.messages || []), { id: uuidv4(), role: Role.USER, content: text, timestamp: new Date() }, errorMsg]);
+      return;
+    }
+
     const userMessage: Message = { id: uuidv4(), role: Role.USER, content: text, timestamp: new Date() };
     const currentMessages = currentSession?.messages || [];
     const updatedMessages = [...currentMessages, userMessage];
@@ -164,12 +175,12 @@ const AppContent: React.FC = () => {
         role: m.role === Role.USER ? 'user' as const : 'model' as const, 
         parts: [{ text: m.content }] 
       }));
+      
       const assistantMessageId = uuidv4();
       const assistantMessage: Message = { id: assistantMessageId, role: Role.ASSISTANT, content: '', timestamp: new Date() };
       let fullContent = '';
       
-      const sessionMessages = [...updatedMessages, assistantMessage];
-      updateSessionMessages(currentSessionId, sessionMessages);
+      updateSessionMessages(currentSessionId, [...updatedMessages, assistantMessage]);
 
       const stream = geminiService.streamChat(history, text);
       for await (const chunk of stream) {
@@ -185,12 +196,12 @@ const AppContent: React.FC = () => {
       if (suggestions.length > 0) {
         updateSessionMessages(currentSessionId, [...updatedMessages, { ...assistantMessage, content: fullContent, suggestions }]);
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error("Chat Error:", e);
       const errorMsg: Message = { 
         id: uuidv4(), 
         role: Role.ASSISTANT, 
-        content: "رابطے میں دشواری ہے۔ براہ کرم انٹرنیٹ کنکشن چیک کریں یا دوبارہ کوشش کریں۔", 
+        content: `رابطے میں دشواری ہے۔ ${e.message?.includes('403') ? 'اے پی آئی کی غلط ہے۔' : 'براہ کرم دوبارہ کوشش کریں۔'}`, 
         timestamp: new Date() 
       };
       updateSessionMessages(currentSessionId, [...updatedMessages, errorMsg]);
@@ -226,47 +237,49 @@ const AppContent: React.FC = () => {
         <header className={`h-12 border-b flex items-center justify-between px-4 z-40 transition-colors duration-500 ${theme === 'dark' ? 'bg-[#0f172a]/95 border-slate-800' : 'bg-white/95 border-slate-200'}`}>
           <div className="flex items-center space-x-3 space-x-reverse">
             <button onClick={() => setIsSidebarOpen(true)} className="md:hidden text-emerald-500 p-1.5 hover:bg-emerald-500/10 rounded-lg"><i className="fas fa-bars-staggered text-sm"></i></button>
-            <h2 className="text-xs font-bold urdu-font truncate opacity-80">{currentSession?.title || 'تفسیر'}</h2>
+            <h2 className="text-xs font-bold urdu-font truncate opacity-80 max-w-[200px]">{currentSession?.title || 'تفسیر'}</h2>
           </div>
           <div className="flex items-center space-x-2 space-x-reverse">
-             <button onClick={() => updateSessionMessages(currentSessionId, [])} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-400 transition-colors" title="صاف کریں"><i className="fas fa-trash-alt text-[10px]"></i></button>
+             <button onClick={() => currentSessionId && updateSessionMessages(currentSessionId, [])} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-400 transition-colors" title="صاف کریں"><i className="fas fa-trash-alt text-[10px]"></i></button>
              <button onClick={toggleTheme} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-amber-500 transition-colors" title="تھیم تبدیل کریں"><i className={`fas ${theme === 'dark' ? 'fa-sun' : 'fa-moon'} text-[10px]`}></i></button>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 md:px-12 py-4 scroll-smooth">
+        <main className="flex-1 overflow-y-auto px-4 md:px-12 py-4 scroll-smooth custom-scrollbar">
           <div className="max-w-2xl mx-auto w-full">
             {currentSession?.messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center min-h-[65vh] space-y-6">
                 <Logo size="md" className="opacity-40 scale-75 animate-pulse" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-lg">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
                   {INITIAL_SUGGESTIONS.map((suggestion, i) => (
                     <button
                       key={i} onClick={() => sendMessage(suggestion)}
-                      className={`text-right px-4 h-12 border rounded-xl flex items-center justify-between group transition-all duration-300 ${
-                        theme === 'dark' ? 'bg-slate-900/60 border-slate-800 hover:border-emerald-500/40' : 'bg-white border-slate-200 hover:border-emerald-200 hover:bg-emerald-50/30'
+                      className={`text-right px-4 h-14 border rounded-2xl flex items-center justify-between group transition-all duration-300 shadow-sm active:scale-95 ${
+                        theme === 'dark' ? 'bg-slate-900/60 border-slate-800 hover:border-emerald-500/40 hover:bg-slate-900' : 'bg-white border-slate-200 hover:border-emerald-200 hover:bg-emerald-50/30'
                       }`}
                     >
-                      <div className="flex items-center space-x-3 space-x-reverse">
-                        <i className={`fas ${getIconForSuggestion(suggestion)} text-[10px] text-slate-600 group-hover:text-emerald-500 transition-colors`}></i>
-                        <span className="text-[11px] font-bold urdu-font text-slate-400 group-hover:text-emerald-500 transition-colors">{suggestion}</span>
+                      <div className="flex items-center space-x-3 space-x-reverse overflow-hidden">
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${theme === 'dark' ? 'bg-slate-800' : 'bg-slate-50'}`}>
+                          <i className={`fas ${getIconForSuggestion(suggestion)} text-[10px] text-slate-500 group-hover:text-emerald-500 transition-colors`}></i>
+                        </div>
+                        <span className="text-[12px] font-bold urdu-font text-slate-400 group-hover:text-emerald-500 transition-colors truncate">{suggestion}</span>
                       </div>
                     </button>
                   ))}
                 </div>
               </div>
             ) : (
-              <div className="space-y-4 mt-4">
+              <div className="space-y-4 mt-4 pb-20">
                 {currentSession?.messages.map((message) => (
                   <div key={message.id}>
                     <ChatMessage message={message} theme={theme} />
                     {message.role === Role.ASSISTANT && message.suggestions && message.suggestions.length > 0 && (
-                      <div className="flex flex-wrap justify-start mr-11 mt-1 gap-1.5">
+                      <div className="flex flex-wrap justify-start mr-11 mt-1 gap-1.5 animate-in fade-in slide-in-from-left-2 duration-500">
                         {message.suggestions.map((suggestion, sIdx) => (
                           <button
                             key={sIdx}
                             onClick={() => sendMessage(suggestion)}
-                            className={`px-3 py-1.5 rounded-full text-[10px] urdu-font font-bold transition-all border ${
+                            className={`px-4 py-2 rounded-full text-[11px] urdu-font font-bold transition-all border shadow-sm active:scale-90 ${
                               theme === 'dark' ? 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/10' : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-100'
                             }`}
                           >
@@ -280,42 +293,45 @@ const AppContent: React.FC = () => {
               </div>
             )}
             {isTyping && (
-              <div className="flex justify-start mt-2">
-                <div className="flex items-center space-x-2 px-3 py-1 bg-emerald-500/5 rounded-full border border-emerald-500/10">
-                  <div className="w-1 h-1 bg-emerald-500 rounded-full animate-bounce"></div>
-                  <div className="w-1 h-1 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                  <div className="w-1 h-1 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
-                  <span className="text-[9px] font-bold urdu-font text-emerald-500/80 mr-1">تحقیق جاری ہے...</span>
+              <div className="flex justify-start mt-2 mr-11">
+                <div className="flex items-center space-x-2 px-4 py-2 bg-emerald-500/5 rounded-2xl border border-emerald-500/10 shadow-sm">
+                  <div className="flex space-x-1 space-x-reverse">
+                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce"></div>
+                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                  </div>
+                  <span className="text-[10px] font-bold urdu-font text-emerald-500/80 mr-2">تحقیق جاری ہے...</span>
                 </div>
               </div>
             )}
-            <div ref={messagesEndRef} />
+            <div ref={messagesEndRef} className="h-4" />
           </div>
         </main>
 
-        <footer className={`p-4 border-t transition-all duration-500 ${theme === 'dark' ? 'bg-[#0a0f1c] border-slate-900' : 'bg-white border-slate-100'}`}>
+        <footer className={`p-4 border-t transition-all duration-500 z-40 ${theme === 'dark' ? 'bg-[#0a0f1c]/80 backdrop-blur-xl border-slate-900' : 'bg-white/80 backdrop-blur-xl border-slate-100'}`}>
           <div className="max-w-2xl mx-auto">
-            <form onSubmit={(e) => { e.preventDefault(); sendMessage(input); }} className="relative flex items-center">
+            <form onSubmit={(e) => { e.preventDefault(); sendMessage(input); }} className="relative flex items-center group">
               <input
                 type="text" 
                 value={input} 
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="دریافت کریں..." 
+                placeholder="تفسیر دریافت کریں..." 
                 disabled={isTyping}
-                className={`w-full border rounded-2xl py-3 pr-5 pl-12 text-xs text-right transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500/60 disabled:opacity-50 ${
-                  theme === 'dark' ? 'bg-slate-900 border-slate-800 text-slate-100 placeholder:text-slate-700' : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400'
+                className={`w-full border rounded-2xl py-4 pr-5 pl-14 text-sm text-right transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500/60 disabled:opacity-50 urdu-font ${
+                  theme === 'dark' ? 'bg-slate-900/50 border-slate-800 text-slate-100 placeholder:text-slate-600' : 'bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400'
                 }`}
               />
               <div className="absolute left-2 top-1/2 -translate-y-1/2 px-2">
                 <button
                   type="submit" 
                   disabled={!input.trim() || isTyping}
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${input.trim() && !isTyping ? 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500 hover:text-white' : 'text-slate-700 grayscale opacity-40'}`}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${input.trim() && !isTyping ? 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-lg shadow-emerald-900/20' : 'text-slate-700 grayscale opacity-20'}`}
                 >
-                  <i className="fas fa-paper-plane text-xs"></i>
+                  <i className="fas fa-paper-plane text-[10px]"></i>
                 </button>
               </div>
             </form>
+            <p className="text-center mt-3 text-[9px] text-slate-600 urdu-font opacity-60">نورِ تفسیر آپ کے تدبر میں معاون ہے، حتمی رائے کے لیے علماء سے رجوع کریں۔</p>
           </div>
         </footer>
       </div>
